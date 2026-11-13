@@ -1,4 +1,5 @@
-﻿using Content.Shared.Chat;
+﻿using Content.Shared._Moffstation.Extensions;
+using Content.Shared.Chat;
 using Content.Shared.Speech;
 
 namespace Content.Shared._CentRadio.Audio;
@@ -10,10 +11,12 @@ public sealed partial class MicrophoneSystem : OutputtingMicrodeviceSystem<Micro
     [SubscribeLocalEvent]
     private void OnListen(Entity<MicrophoneComponent> entity, ref ListenEvent args)
     {
-        if (entity.Owner == args.Source ||
-            MdContainer.GetContainingMdContainerOrNull(entity) is var ((microphoneContainer, _), _) &&
-            MdContainer.GetContainingMdContainerOrNull(args.Source) is var ((sourceContainer, _), _) &&
-            microphoneContainer == sourceContainer)
+        if (MicrodeviceQuery.ResolveOrNull(entity) is not { } mdEnt ||
+            entity.Owner == args.Source ||
+            (MicrodeviceQuery.ResolveOrNull(args.Source, logMissing: false) is { } mdSource &&
+             MdContainer.GetContainingMdContainerOrNull(mdEnt) is var ((microphoneContainer, _), _) &&
+             MdContainer.GetContainingMdContainerOrNull(mdSource) is var ((sourceContainer, _), _) &&
+             microphoneContainer == sourceContainer))
         {
             // No feedback loops
             return;

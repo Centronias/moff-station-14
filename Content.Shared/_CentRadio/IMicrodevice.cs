@@ -77,4 +77,11 @@ public partial interface IMicrodeviceData
     {
         public Raw AsRaw(IRobustRandom random) => Encoding.UTF8.GetBytes(Message);
     }
+
+    /// Textual information independent of source/speaker.
+    [Serializable]
+    readonly record struct Text(string Message) : ITyped<Text>
+    {
+        public Raw AsRaw(IRobustRandom random) => Encoding.UTF8.GetBytes(Message);
+    }
 }

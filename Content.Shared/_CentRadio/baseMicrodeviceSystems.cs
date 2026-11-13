@@ -10,6 +10,7 @@ namespace Content.Shared._CentRadio;
 public abstract partial class OutputtingMicrodeviceSystem<T> : EntitySystem where T : Component, IMicrodevice
 {
     [Dependency] protected MicrodeviceContainerSystem MdContainer = default!;
+    [Dependency] protected EntityQuery<MicrodeviceComponent> MicrodeviceQuery;
 
     /// <summary>
     /// Outputs a <see cref="IMicrodeviceData"/> value, causing other <see cref="IMicrodevice"/>s in the same container
@@ -35,6 +36,7 @@ public abstract partial class OutputtingMicrodeviceSystem<T> : EntitySystem wher
 public abstract partial class ReceivingMicrodeviceSystem<T> : EntitySystem where T : Component, IMicrodevice
 {
     [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] protected EntityQuery<MicrodeviceComponent> MicrodeviceQuery;
 
     /// <summary>
     /// Transmutes <paramref name="data"/> to <see cref="IMicrodeviceData.Raw"/>, usually used for <see cref="OnUnhandledMicrodeviceInput(Entity{T},ref UnhandledMicrodeviceInputEvent)"/>.

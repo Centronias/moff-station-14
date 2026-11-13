@@ -9,6 +9,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
+using Robust.Shared.Containers;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.UserInterface;
@@ -21,6 +22,8 @@ public sealed partial class ActivatableUISystem : EntitySystem
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+
+    [Dependency] private SharedContainerSystem _container = default!; // Moff
 
     public override void Initialize()
     {
@@ -193,6 +196,18 @@ public sealed partial class ActivatableUISystem : EntitySystem
 
     private bool InteractUI(EntityUid user, EntityUid uiEntity, ActivatableUIComponent aui)
     {
+        // Moff start - Enable relaying UI activation to contained entities
+        var originalEnt = uiEntity;
+        if (aui.RelayToContainerId is { } relayToContainerId)
+        {
+            if (!_container.TryGetContainer(uiEntity, relayToContainerId, out var container) ||
+                container.ContainedEntities.FirstOrNull() is not {} contained)
+                return false;
+
+            uiEntity = contained;
+        }
+        // Moff end
+
         if (aui.Key == null || !_uiSystem.HasUi(uiEntity, aui.Key))
             return false;
 
@@ -216,7 +231,7 @@ public sealed partial class ActivatableUISystem : EntitySystem
             if (!TryComp(user, out HandsComponent? hands))
                 return false;
 
-            if (!_hands.IsHolding((user, hands), uiEntity, out var hand))
+            if (!_hands.IsHolding((user, hands), originalEnt, out var hand)) // Moff - Check that we're holding the original entity, not the relayed-to
                 return false;
 
             if (aui.RequireActiveHand && hands.ActiveHandId != hand)
@@ -228,8 +243,8 @@ public sealed partial class ActivatableUISystem : EntitySystem
 
         if (aui.SingleUser && aui.CurrentSingleUser != null && user != aui.CurrentSingleUser)
         {
-            var message = Loc.GetString("machine-already-in-use", ("machine", uiEntity));
-            _popupSystem.PopupEntity(message, uiEntity, user);
+            var message = Loc.GetString("machine-already-in-use", ("machine", originalEnt)); // Moff - Feedback shows up on the original ent, not the relayed-to
+            _popupSystem.PopupEntity(message, originalEnt, user); // Moff - Feedback shows up on the original ent, not the relayed-to
 
             if (_uiSystem.IsUiOpen(uiEntity, aui.Key))
                 return true;
@@ -247,7 +262,7 @@ public sealed partial class ActivatableUISystem : EntitySystem
         var bae = new BeforeActivatableUIOpenEvent(user);
         RaiseLocalEvent(uiEntity, bae);
 
-        SetCurrentSingleUser(uiEntity, user, aui);
+        SetCurrentSingleUser(originalEnt, user, aui); // Moff - Set user on the "concrete" interacted-with entity
         _uiSystem.OpenUi(uiEntity, aui.Key, user);
 
         //Let the component know a user opened it so it can do whatever it needs to do

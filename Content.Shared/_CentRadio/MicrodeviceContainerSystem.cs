@@ -1,11 +1,9 @@
 ﻿using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._Moffstation.Extensions;
-using Content.Shared.Verbs;
 using JetBrains.Annotations;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._CentRadio;
 
@@ -15,6 +13,7 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
 
     [Dependency] private SharedContainerSystem _container = default!;
 
+    [Dependency] private EntityQuery<MicrodeviceComponent> _microdeviceQuery;
     [Dependency] private EntityQuery<MicrodeviceExposingComponentsOnContainerComponent> _exposingQuery;
     [Dependency] private EntityQuery<MicrodeviceContainerComponent> _mdContainerQuery;
 
@@ -34,7 +33,8 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
         MicrodeviceOutput output
     ) where TMicrodevice : Component, IMicrodevice where TData : IMicrodeviceData
     {
-        if (GetContainingMdContainerOrNull(source.Owner) is not var (mdContainer, idx))
+        if (_microdeviceQuery.ResolveOrNull(source) is not { } sourceMd ||
+            GetContainingMdContainerOrNull(sourceMd) is not var (mdContainer, idx))
             return false;
 
         // TODO CENT Do something more when the connection is "overloaded"
@@ -49,10 +49,10 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
     /// <paramref name="entity"/>. Also returns the index of the container it's in, for other calls.
     [PublicAPI]
     public (Entity<MicrodeviceContainerComponent> containingEnt, int containerIndex)? GetContainingMdContainerOrNull(
-        EntityUid entity
+        Entity<MicrodeviceComponent> entity
     )
     {
-        foreach (var container in _container.GetContainingContainers(entity))
+        foreach (var container in _container.GetContainingContainers(entity.Owner))
         {
             if (_mdContainerQuery.ResolveOrNull(container.Owner, logMissing: false) is { } mdContainer &&
                 mdContainer.Comp.ContainerIds.IndexOf(container.ID) is var idx &&

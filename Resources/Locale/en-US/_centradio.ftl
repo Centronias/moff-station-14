@@ -1,5 +1,12 @@
 ﻿### centradio
 
+## Admeme / Dev microdevices
+
+ent-CrMdInput = input
+
+cent_loc-arbitrary-input-ui-title = Input
+cent_loc-arbitrary-input-ui-placeholder = Type something and press enter
+
 ## Audio microdevices
 
 ent-CrMdMicrophone = microphone

@@ -1,5 +1,33 @@
 ﻿- type: entity
   parent: BaseItem
+  id: BaseCrMicrodevice
+  suffix: Microdevice
+  components:
+  - type: Microdevice
+
+- type: entity
+  parent: BaseCrMicrodevice
+  id: CrMdInput
+  suffix: Microdevice
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _dev.rsi
+      state: gray
+  - type: ArbitraryInput
+  - type: UserInterface
+    interfaces:
+      enum.ArbitraryInputUiKey.Key:
+        type: ArbitraryInputBui
+  - type: MicrodeviceExposingComponentsOnContainer
+    components:
+    - type: ActivatableUI
+      key: enum.ArbitraryInputUiKey.Key
+      inHandsOnly: true
+      relayToContainerId: arbitrary-input
+
+- type: entity
+  parent: BaseCrMicrodevice
   id: CrMdMicrophone
   suffix: Microdevice
   components:
@@ -11,7 +39,7 @@
   - type: ActiveListener
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodevice
   id: CrMdSpeaker
   suffix: Microdevice
   components:
@@ -51,6 +79,29 @@
 
 - type: entity
   parent: BaseItem
+  id: CrMicrodeviceContainerTts
+  name: text to speech
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _dev.rsi
+      state: red
+  - type: MicrodeviceContainer
+    containers:
+    - "speaker"
+    - "arbitrary-input"
+    connections:
+    - [ [ 1, { name: "data" } ], [ 0, { name: "audio" } ] ]
+  - type: ContainerContainer
+  - type: EntityTableContainerFill
+    containers:
+      speaker:
+        id: CrMdSpeaker
+      arbitrary-input:
+        id: CrMdInput
+
+- type: entity
+  parent: BaseItem
   id: CrMdCassette
   suffix: Microdevice
   components:
@@ -61,7 +112,7 @@
   - type: Cassette
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodevice
   id: CrMdCassetteReader
   suffix: Microdevice
   components:
@@ -82,7 +133,7 @@
             - Cassette
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodevice
   id: CrMdCassetteWriter
   suffix: Microdevice
   components:
