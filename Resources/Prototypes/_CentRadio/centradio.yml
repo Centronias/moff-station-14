@@ -65,10 +65,8 @@
     - "speaker"
     - "microphone"
     connections:
-    - [ [ 1, { name: "audio" } ], [ 0, { name: "audio" } ] ]
-    # I'd really rather this look like
-  #      speaker:
-  #        audio: [ microphone, audio ]
+      speaker:
+        audio: [ microphone, audio ]
   - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
@@ -91,7 +89,8 @@
     - "speaker"
     - "arbitrary-input"
     connections:
-    - [ [ 1, { name: "data" } ], [ 0, { name: "audio" } ] ]
+      speaker:
+        audio: [ arbitrary-input, data ]
   - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
@@ -167,10 +166,8 @@
     - "speaker"
     - "cassette-reader"
     connections:
-    - [ [ 1, { name: "output" } ], [ 0, { name: "audio" } ] ]
-    # I'd really rather this look like
-  #      speaker:
-  #        audio: [ cassette-reader, output ]
+      speaker:
+        audio: [ cassette-reader, output ]
   - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
@@ -193,10 +190,8 @@
     - "microphone"
     - "cassette-writer"
     connections:
-    - [ [ 0, { name: "audio" } ], [ 1, { name: "input" } ] ]
-    # I'd really rather this look like
-  #      cassette-writer:
-  #        input: [ microphone, audio ]
+      cassette-writer:
+        input: [ microphone, audio ]
   - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:

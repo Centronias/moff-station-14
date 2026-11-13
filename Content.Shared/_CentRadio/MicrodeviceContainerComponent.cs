@@ -19,10 +19,7 @@ public sealed partial class MicrodeviceContainerComponent : Component
 
     /// The description of connections between <see cref="Containers"/>.
     [DataField("connections"), AutoNetworkedField]
-    public List<(
-        (int containerIndex, MicrodeviceOutput) output,
-        (int containerIndex, MicrodeviceInput) input
-        )> RawConnections = new();
+    public MicrodeviceConnections RawConnections = new();
 
     /// <see cref="RawConnections"/>, but with the actual containers resolved.
     [ViewVariables]

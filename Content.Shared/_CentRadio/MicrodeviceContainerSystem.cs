@@ -93,17 +93,19 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
                 (ContainerSlot slot, MicrodeviceOutput output) output,
                 (ContainerSlot slot, MicrodeviceInput input) input
                 )>();
-            foreach (var ((outputIndex, output), (inputIndex, input)) in entity.Comp.RawConnections)
+            foreach (var (outputContainer, output, inputContainer, input) in entity.Comp.RawConnections.Connections)
             {
-                if (entity.Comp.ContainerOrNull(outputIndex) is not { } outputSlot)
+                if (entity.Comp.ContainerOrNull(Array.IndexOf(entity.Comp.ContainerIds, outputContainer)) is not
+                    { } outputSlot)
                 {
-                    Log.AssertOrLogError($"Container {nameof(outputIndex)}=#{outputIndex} does not exist");
+                    Log.AssertOrLogError($"Output container \"{outputContainer}\" does not exist");
                     continue;
                 }
 
-                if (entity.Comp.ContainerOrNull(inputIndex) is not { } inputSlot)
+                if (entity.Comp.ContainerOrNull(Array.IndexOf(entity.Comp.ContainerIds, inputContainer)) is not
+                    { } inputSlot)
                 {
-                    Log.AssertOrLogError($"Container {nameof(inputIndex)}=#{inputIndex} does not exist");
+                    Log.AssertOrLogError($"Input container \"{inputContainer}\" does not exist");
                     continue;
                 }
 
