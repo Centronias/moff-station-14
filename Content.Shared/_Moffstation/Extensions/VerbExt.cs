@@ -74,8 +74,8 @@ public readonly partial record struct VerbInfo(
     private const string PopupOtherSuffix = "-popup-other";
 
     public static VerbInfo Build(
-        string
-            loc, // Maybe at some point make an overload which doesn't take this in case you want to specifically disallow the implicit ones, idk.
+        // Maybe at some point make an overload which doesn't take this in case you want to specifically disallow the implicit ones, idk.
+        string loc,
         LocId? verbText = null,
         LocId? popup = null,
         LocId? popupOther = null,

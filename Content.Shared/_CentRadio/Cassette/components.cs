@@ -125,7 +125,9 @@ public sealed partial class CassetteContainerComponent : Component, IManagedCont
 public sealed partial class CassetteWriterComponent : Component, IMicrodevice
 {
     /// The input "port" on which this component receives data to be made to write to its cassette.
-    public static readonly MicrodeviceInput Input = new("input");
+    [DataField] public MicrodeviceInput Input = new("input");
+
+    IEnumerable<MicrodeviceInput> IMicrodevice.Inputs => [Input];
 }
 
 /// This component causes an entity with <see cref="CassetteContainerComponent"/> to output microdevice data when it
@@ -134,5 +136,7 @@ public sealed partial class CassetteWriterComponent : Component, IMicrodevice
 public sealed partial class CassetteReaderComponent : Component, IMicrodevice
 {
     /// The output "port" which this component sends data to.
-    public static readonly MicrodeviceOutput Output = new("output");
+    [DataField] public MicrodeviceOutput Output = new("output");
+
+    IEnumerable<MicrodeviceOutput> IMicrodevice.Outputs => [Output];
 }

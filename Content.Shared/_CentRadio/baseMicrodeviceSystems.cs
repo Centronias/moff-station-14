@@ -7,10 +7,21 @@ namespace Content.Shared._CentRadio;
 /// An abstract system to help with defining <see cref="IMicrodevice"/>s which output information.
 /// </summary>
 /// <typeparam name="T">The type of <see cref="IMicrodevice"/> this system implements.</typeparam>
+/// <seealso cref="MicrodeviceSystem"/>
+/// <seealso cref="ReceivingMicrodeviceSystem{T}"/>
 public abstract partial class OutputtingMicrodeviceSystem<T> : EntitySystem where T : Component, IMicrodevice
 {
     [Dependency] protected MicrodeviceContainerSystem MdContainer = default!;
     [Dependency] protected EntityQuery<MicrodeviceComponent> MicrodeviceQuery;
+
+    /// <inheritdoc/>
+    [MustCallBase]
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<T, GetMicrodeviceOutputsEvent>(OnGetMicrodeviceOutputs);
+    }
 
     /// <summary>
     /// Outputs a <see cref="IMicrodeviceData"/> value, causing other <see cref="IMicrodevice"/>s in the same container
@@ -27,12 +38,17 @@ public abstract partial class OutputtingMicrodeviceSystem<T> : EntitySystem wher
         MicrodeviceOutput output
     ) where TMicrodevice : Component, IMicrodevice where TData : IMicrodeviceData =>
         MdContainer.Enqueue(source, data, output);
+
+    private static void OnGetMicrodeviceOutputs(Entity<T> entity, ref GetMicrodeviceOutputsEvent args) =>
+        args.Outputs.UnionWith([.. entity.Comp.Outputs]);
 }
 
 /// <summary>
-/// An abstract system to help with defining <see cref="IMicrodevice"/>s which receiver information.
+/// An abstract system to help with defining <see cref="IMicrodevice"/>s which receive information.
 /// </summary>
 /// <typeparam name="T">The type of <see cref="IMicrodevice"/> this system implements.</typeparam>
+/// <seealso cref="MicrodeviceSystem"/>
+/// <seealso cref="OutputtingMicrodeviceSystem{T}"/>
 public abstract partial class ReceivingMicrodeviceSystem<T> : EntitySystem where T : Component, IMicrodevice
 {
     [Dependency] private IGameTiming _gameTiming = default!;
@@ -46,11 +62,16 @@ public abstract partial class ReceivingMicrodeviceSystem<T> : EntitySystem where
     protected IMicrodeviceData.Raw Raw(Entity<T> entity, IMicrodeviceData data) =>
         data.AsRaw(SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(entity)));
 
+    /// <inheritdoc/>
     [MustCallBase]
     public override void Initialize()
     {
         SubscribeLocalEvent<T, UnhandledMicrodeviceInputEvent>(OnUnhandledMicrodeviceInput);
+        SubscribeLocalEvent<T, GetMicrodeviceInputsEvent>(OnGetMicrodeviceInputs);
     }
+
+    private static void OnGetMicrodeviceInputs(Entity<T> entity, ref GetMicrodeviceInputsEvent args) =>
+        args.Inputs.UnionWith([.. entity.Comp.Inputs]);
 
     private void OnUnhandledMicrodeviceInput(Entity<T> entity, ref UnhandledMicrodeviceInputEvent args) =>
         OnUnhandledMicrodeviceInput(

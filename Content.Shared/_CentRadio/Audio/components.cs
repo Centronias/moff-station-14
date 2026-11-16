@@ -6,12 +6,16 @@ namespace Content.Shared._CentRadio.Audio;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class MicrophoneComponent : Component, IMicrodevice
 {
-    public static readonly MicrodeviceOutput Output = new("audio");
+    [DataField] public MicrodeviceOutput Output = new("audio");
+
+    IEnumerable<MicrodeviceOutput> IMicrodevice.Outputs => [Output];
 }
 
 /// This component produces speech from inputs its given.
 [RegisterComponent, NetworkedComponent, Access(typeof(SpeakerSystem))]
 public sealed partial class SpeakerComponent : Component, IMicrodevice
 {
-    public static readonly MicrodeviceInput Input = new("audio");
+    [DataField] public MicrodeviceInput Input = new("audio");
+
+    IEnumerable<MicrodeviceInput> IMicrodevice.Inputs => [Input];
 }

@@ -17,7 +17,7 @@ public sealed partial class SpeakerSystem : ReceivingMicrodeviceSystem<SpeakerCo
         if (args.Handled)
             return;
 
-        if (args.Input != SpeakerComponent.Input)
+        if (args.Input != entity.Comp.Input)
         {
             Log.AssertOrLogError($"Unexpected input: \"{args.Input}\"");
             return;
@@ -43,7 +43,7 @@ public sealed partial class SpeakerSystem : ReceivingMicrodeviceSystem<SpeakerCo
         Entity<MicrodeviceContainerComponent> container
     )
     {
-        if (!input.Equals(SpeakerComponent.Input))
+        if (!input.Equals(entity.Comp.Input))
             return;
 
         _chat.TrySendInGameICMessage(

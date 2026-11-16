@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using System.Linq;
+using Content.Shared._Moffstation.Extensions;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
@@ -7,27 +9,19 @@ using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Validation;
 using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Serialization.TypeSerializers.Interfaces;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._CentRadio;
 
-/// A connection from one container's output to another container's input, by container id.
+/// Serializable representation of connections in a <see cref="MicrodeviceContainerComponent"/>.
 [Serializable, NetSerializable]
-public readonly record struct MicrodeviceConnection(
-    string OutputContainer,
-    MicrodeviceOutput Output,
-    string InputContainer,
-    MicrodeviceInput Input
-);
-
-/// The connections of a microdevice container as written in YAML. Treated as immutable.
-[Serializable, NetSerializable]
-public sealed class MicrodeviceConnections(MicrodeviceConnection[] connections)
+public readonly record struct MicrodeviceConnections(
+    ImmutableDictionary<string, ImmutableDictionary<string, (string container, string output)>> Connections
+)
 {
-    public readonly MicrodeviceConnection[] Connections = connections;
-
-    public MicrodeviceConnections() : this([])
-    {
-    }
+    public static readonly MicrodeviceConnections Empty = new(
+        ImmutableDictionary<string, ImmutableDictionary<string, (string container, string output)>>.Empty
+    );
 }
 
 /// Reads/writes connections keyed by the receiving side, since an output can feed many inputs but an input has one
@@ -87,22 +81,35 @@ public sealed class MicrodeviceConnectionsSerializer :
         ISerializationManager.InstantiationDelegate<MicrodeviceConnections>? instanceProvider = null
     )
     {
-        var connections = new List<MicrodeviceConnection>();
+        var connections = new Dictionary<string, Dictionary<string, (string, string)>>();
         foreach (var (inputContainer, containerNode) in node)
         {
-            foreach (var (inputName, sourceNode) in (MappingDataNode)containerNode)
+            if (containerNode is not MappingDataNode cn)
+                continue;
+
+            foreach (var (inputName, sourceNode) in cn)
             {
-                var source = (SequenceDataNode)sourceNode;
-                connections.Add(new MicrodeviceConnection(
-                    ((ValueDataNode)source[0]).Value,
-                    new MicrodeviceOutput(((ValueDataNode)source[1]).Value),
-                    inputContainer,
-                    new MicrodeviceInput(inputName)
-                ));
+                if (sourceNode is not SequenceDataNode source ||
+                    !source.TryGetValue(0, out var sourceContainer) ||
+                    sourceContainer is not ValueDataNode sc ||
+                    !source.TryGetValue(1, out var sourceOutput) ||
+                    sourceOutput is not ValueDataNode so)
+                    continue;
+
+                if (!connections.TryGetValue(inputContainer, out var outputs))
+                    // You have read this line, now you are cursed with the knowledge of this eldritch technique.
+                    outputs = connections[inputContainer] = new();
+
+                outputs[inputName] = (sc.Value, so.Value);
             }
         }
 
-        return new MicrodeviceConnections(connections.ToArray());
+        return new MicrodeviceConnections(
+            connections.ToImmutableDictionary(
+                it => it.Key,
+                kv => kv.Value.ToImmutableDictionary()
+            )
+        );
     }
 
     public DataNode Write(
@@ -114,29 +121,26 @@ public sealed class MicrodeviceConnectionsSerializer :
     )
     {
         var node = new MappingDataNode();
-        foreach (var connection in value.Connections)
+        foreach (var (inputContainer, values) in value.Connections)
         {
-            if (!node.TryGet<MappingDataNode>(connection.InputContainer, out var inputs))
+            var n = new MappingDataNode();
+            foreach (var (input, (outputContainer, output)) in values)
             {
-                inputs = new MappingDataNode();
-                node.Add(connection.InputContainer, inputs);
+                n[input] = new SequenceDataNode(outputContainer, output);
             }
 
-            inputs[connection.Input.Name] = new SequenceDataNode(
-                connection.OutputContainer,
-                connection.Output.Name
-            );
+            node[inputContainer] = n;
         }
 
         return node;
     }
 
-    // Shallow copy of immutable record structs.
+    // It's immutable, so we just return it.
     public MicrodeviceConnections CreateCopy(
         ISerializationManager serializationManager,
         MicrodeviceConnections source,
         IDependencyCollection dependencies,
         SerializationHookContext hookCtx,
         ISerializationContext? context = null
-    ) => new([.. source.Connections]);
+    ) => source;
 }

@@ -59,7 +59,7 @@ public sealed partial class BladeServerControl : Control
             InsertButton.Disabled = slotFilled;
             InsertButton.Visible = !slotFilled;
 
-            EntityView.SetEntity(value);
+            EntityView.UiEntity = value;
             EntityViewButton.Visible = slotFilled;
             EntityViewButton.Disabled = !slotFilled;
 

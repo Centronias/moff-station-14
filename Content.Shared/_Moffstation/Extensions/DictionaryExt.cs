@@ -2,6 +2,19 @@
 
 public static class DictionaryExt
 {
+    extension<TK, TV>(Dictionary<TK, TV> dict) where TK : notnull
+    {
+        /// Gets the value for <paramref name="key"/>, adding a value made by <paramref name="toInsert"/> if it's missing.
+        public TV GetOrInsert(TK key, Func<TV> toInsert)
+        {
+            if (dict.TryGetValue(key, out var value))
+                return value;
+            value = toInsert();
+            dict[key] = value;
+            return value;
+        }
+    }
+
     extension<TK, TV>(SortedDictionary<TK, TV> dict) where TK : notnull
     {
         /// Returns the entries in this dictionary whose keys are immediately below and above

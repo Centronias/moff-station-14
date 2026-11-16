@@ -31,6 +31,6 @@ public sealed partial class MicrophoneSystem : OutputtingMicrodeviceSystem<Micro
             ("originalName", nameEv.VoiceName)
         );
 
-        Output(entity, new IMicrodeviceData.SpeechAudio(args.Message, name), MicrophoneComponent.Output);
+        Output(entity, new IMicrodeviceData.SpeechAudio(args.Message, name), entity.Comp.Output);
     }
 }

@@ -5,8 +5,16 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._CentRadio;
 
-/// A marker interface for microdevice components.
-public partial interface IMicrodevice : IComponent;
+/// Declares the "ports" through which the device receives and sends data.
+[Access(typeof(MicrodeviceSystem), typeof(OutputtingMicrodeviceSystem<>), typeof(ReceivingMicrodeviceSystem<>))]
+public partial interface IMicrodevice : IComponent
+{
+    /// The input "ports" this device receives data on.
+    IEnumerable<MicrodeviceInput> Inputs => [];
+
+    /// The output "ports" this device sends data from.
+    IEnumerable<MicrodeviceOutput> Outputs => [];
+}
 
 /// A type which represents data that is outputted and received by <see cref="IMicrodevice"/>s.
 public partial interface IMicrodeviceData

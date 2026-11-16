@@ -12,7 +12,7 @@ public sealed partial class CassetteWriterSystem : ReceivingMicrodeviceSystem<Ca
     [SubscribeLocalEvent]
     private void OnMicrodeviceInput(Entity<CassetteWriterComponent> entity, ref MicrodeviceInputEvent args)
     {
-        if (args.Input != CassetteWriterComponent.Input)
+        if (args.Input != entity.Comp.Input)
         {
             Log.AssertOrLogError($"Unexpected input: \"{args.Input}\"");
             return;

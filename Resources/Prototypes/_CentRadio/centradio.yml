@@ -52,7 +52,29 @@
     speechVerb: Robotic
 
 - type: entity
+  abstract: true
   parent: BaseItem
+  id: BaseCrMicrodeviceContainer
+  components:
+  - type: MicrodeviceContainer
+  - type: ContainerContainer
+  - type: UserInterface
+    interfaces:
+      enum.MicrodeviceContainerUiKey.Key:
+        type: MicrodeviceContainerBui
+
+- type: entity
+  parent: BaseCrMicrodeviceContainer
+  id: CrMicrodeviceContainerBlank
+  name: microdevice container
+  components:
+  - type: Sprite # TODO CENT The abstract base shouldn't have a sprite.
+    layers:
+    - sprite: _dev.rsi
+      state: red
+
+- type: entity
+  parent: BaseCrMicrodeviceContainer
   id: CrMicrodeviceContainerEcho
   name: echoer
   components:
@@ -67,7 +89,6 @@
     connections:
       speaker:
         audio: [ microphone, audio ]
-  - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
       speaker:
@@ -76,7 +97,7 @@
         id: CrMdMicrophone
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodeviceContainer
   id: CrMicrodeviceContainerTts
   name: text to speech
   components:
@@ -91,7 +112,6 @@
     connections:
       speaker:
         audio: [ arbitrary-input, data ]
-  - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
       speaker:
@@ -153,7 +173,7 @@
             - Cassette
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodeviceContainer
   id: CrMicrodeviceContainerCassetteReader
   name: cassette reader
   components:
@@ -168,7 +188,6 @@
     connections:
       speaker:
         audio: [ cassette-reader, output ]
-  - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
       "speaker":
@@ -177,7 +196,7 @@
         id: CrMdCassetteReader
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCrMicrodeviceContainer
   id: CrMicrodeviceContainerCassetteWriter
   name: cassette writer
   components:
@@ -192,7 +211,6 @@
     connections:
       cassette-writer:
         input: [ microphone, audio ]
-  - type: ContainerContainer
   - type: EntityTableContainerFill
     containers:
       "microphone":

@@ -10,7 +10,7 @@ public sealed partial class CassetteReaderSystem : OutputtingMicrodeviceSystem<C
         ref PlayingCassetteDataEvent args
     )
     {
-        foreach (var microdevice in MdContainer.GetContainedMicrodevices(container))
+        foreach (var microdevice in MdContainer.GetAllContainedMicrodevices(container))
         {
             RaiseLocalEvent(microdevice, ref args);
         }
@@ -21,5 +21,5 @@ public sealed partial class CassetteReaderSystem : OutputtingMicrodeviceSystem<C
     private void OnPlayingCassetteData(
         Entity<CassetteReaderComponent> entity,
         ref PlayingCassetteDataEvent args
-    ) => Output(entity, args.Data, CassetteReaderComponent.Output);
+    ) => Output(entity, args.Data, entity.Comp.Output);
 }
