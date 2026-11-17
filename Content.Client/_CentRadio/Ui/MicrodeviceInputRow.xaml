@@ -1,0 +1,8 @@
+<controls:MicrodeviceInputRow
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._CentRadio.Ui">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+        <Label Name="InputLabel" MinWidth="80" />
+        <OptionButton Name="SourceButton" HorizontalExpand="True" />
+    </BoxContainer>
+</controls:MicrodeviceInputRow>
