@@ -16,9 +16,7 @@ cent_loc-microdevice-container-ui-title = Microdevices
 cent_loc-microdevice-container-ui-slot-empty = Empty
 cent_loc-microdevice-container-ui-insert = Insert the held microdevice
 cent_loc-microdevice-container-ui-eject = Eject
-cent_loc-microdevice-container-ui-expand = Show inputs
-cent_loc-microdevice-container-ui-expand-empty = Insert a microdevice to configure it
-cent_loc-microdevice-container-ui-expand-no-inputs = This microdevice has no inputs
+cent_loc-microdevice-container-ui-toggle = Toggle configuration
 cent_loc-microdevice-container-ui-no-source = (nothing)
 
 # param:device param:output

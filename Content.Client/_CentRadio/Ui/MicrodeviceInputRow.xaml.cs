@@ -14,10 +14,7 @@ public sealed partial class MicrodeviceInputRow : Control
 {
     [Dependency] private ILocalizationManager _loc = default!;
 
-    /// The 0th item in <see cref="SourceButton"/> is also a "no selection" so this is the supar-speshul ID we hold onto for it.
-    private const int NoSourceIndex = 0;
-
-    private TypedOptionButton<MicrodeviceOutputOption?> Options => new(SourceButton);
+    private readonly TypedOptionButton<MicrodeviceOutputOption?> _options;
 
     /// The input this row currently shows.
     public MicrodeviceInput Input { get; private set; }
@@ -30,30 +27,33 @@ public sealed partial class MicrodeviceInputRow : Control
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        Options.OnItemSelected += (args, metadata) =>
-            OnSourceSelected?.Invoke(args.Id == NoSourceIndex ? null : metadata);
+        _options = new TypedOptionButton<MicrodeviceOutputOption?>(SourceButton);
+        _options.OnItemSelected += (_, metadata) => OnSourceSelected?.Invoke(metadata);
     }
 
     public void SetData(MicrodeviceInputData data)
     {
+        // Id / index of the "nothing selected" selection.
+        const int noSource = 0;
+
         Input = data.Input;
         InputLabel.Text = _loc.GetOrElse($"cent_loc-microdevice-port-{data.Input.Name}", data.Input.Name);
 
         SourceButton.Clear();
 
         // Add "no selection" option first
-        Options.AddItem(Loc.GetString("cent_loc-microdevice-container-ui-no-source"), null, NoSourceIndex);
+        _options.AddItem(Loc.GetString("cent_loc-microdevice-container-ui-no-source"), null, noSource);
 
-        Options.AddItems(data.Options.Select((option, index) => (
+        _options.AddItems(data.Options.Select((option, index) => (
             Loc.GetString(
                 "cent_loc-microdevice-container-ui-source",
                 ("device", option.DeviceName),
                 ("output", _loc.GetOrElse($"cent_loc-microdevice-port-{option.Output.Name}", option.Output.Name))
             ),
             (MicrodeviceOutputOption?)option,
-            index
+            index + 1
         )));
 
-        SourceButton.SelectId(data.SelectedOption + 1 ?? NoSourceIndex);
+        SourceButton.SelectId(data.SelectedOption + 1 ?? noSource);
     }
 }

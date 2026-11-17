@@ -94,7 +94,7 @@ public sealed partial class PlayingCassetteComponent : Component
 
 /// This component makes an entity into a player container for entities with <see cref="CassetteComponent"/>. It does
 /// not read or write to the cassette on its own, but it can move the current position of the cassette.
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), Access(typeof(CassetteSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true, fieldDeltas: true), Access(typeof(CassetteSystem))]
 public sealed partial class CassetteContainerComponent : Component, IManagedContainer<ContainerSlot>
 {
     /// When performing fast <see cref="CassetteOperation"/>s, how many tape-seconds are traverse per game-world-seconds.

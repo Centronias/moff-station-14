@@ -81,8 +81,21 @@ public sealed partial class CassetteSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnCassetteContainerInit(Entity<CassetteContainerComponent> entity, ref ComponentInit args) =>
+    private void OnCassetteContainerInit(Entity<CassetteContainerComponent> entity, ref ComponentInit args)
+    {
+        // Container ID could be null if the component is added at runtime. If it is, it'll be set by a state push and
+        // be handled by `OnCassetteContainerAfterState`.
+        if (entity.Comp.ContainerId == null)
+            return;
+
         _container.EnsureContainer<CassetteContainerComponent, ContainerSlot>(entity);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnCassetteContainerAfterState(
+        Entity<CassetteContainerComponent> entity,
+        ref AfterAutoHandleStateEvent args
+    ) => _container.EnsureContainer<CassetteContainerComponent, ContainerSlot>(entity);
 
     [SubscribeLocalEvent]
     private void OnCassetteContainerExamined(Entity<CassetteContainerComponent> entity, ref ExaminedEvent args)

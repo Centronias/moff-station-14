@@ -63,12 +63,8 @@ public sealed partial class MicrodeviceSlotControl : Control
         EjectButton.Visible = _filled;
 
         var canExpand = data.Inputs.Length > 0;
+        ExpandButton.Visible = _filled;
         ExpandButton.Disabled = !canExpand;
-        ExpandButton.ToolTip = Loc.GetString(
-            !_filled ? "cent_loc-microdevice-container-ui-expand-empty" :
-            canExpand ? "cent_loc-microdevice-container-ui-expand" :
-            "cent_loc-microdevice-container-ui-expand-no-inputs"
-        );
         expanded &= canExpand;
         ExpandButton.Pressed = expanded;
         InputRows.Visible = expanded;
