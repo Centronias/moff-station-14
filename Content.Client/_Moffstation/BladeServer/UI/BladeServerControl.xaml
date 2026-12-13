@@ -1,7 +1,8 @@
 ﻿<bladeServerUi:BladeServerControl
     xmlns="https://spacestation14.io"
     xmlns:bladeServerUi="clr-namespace:Content.Client._Moffstation.BladeServer.UI"
-    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
+    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:moff="clr-namespace:Content.Client._Moffstation.Controls">
 
     <PanelContainer Margin="10 0 10 5">
         <PanelContainer.PanelOverride>
@@ -37,9 +38,7 @@
                         Name="EntityViewButton"
                         HorizontalExpand="True"
                         VerticalExpand="True">
-                        <bladeServerUi:BladeServerEntityView
-                            Name="EntityView"
-                            Stretch="Fill" />
+                        <moff:EntitySpriteView Name="EntityView" Stretch="Fill" />
                     </Button>
                     <TextureRect
                         Name="EmptyEntitySlot"

@@ -8987,6 +8987,13 @@ Entries:
   id: 2067
   time: '2026-10-27T13:35:04.000'
   url: https://github.com/moff-station/moff-station-14/pull/2067
+- author: Dave
+  changes:
+  - message: Color Jumpsuit sprites work better with species displacements now.
+    type: tweak
+  id: 2068
+  time: '2026-11-11T19:04:40.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2068
 - author: "Mass\xE9na"
   changes:
   - message: wheelchair loadout option under assistive items
@@ -9053,6 +9060,14 @@ Entries:
   id: 2081
   time: '2026-10-29T18:24:10.000'
   url: https://github.com/moff-station/moff-station-14/pull/2081
+- author: DuckManZach
+  changes:
+  - message: Vending machines are now quieter and have a 0.1 second cooldown between
+      noises
+    type: tweak
+  id: 2082
+  time: '2026-11-09T18:14:42.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2082
 - author: gummyema
   changes:
   - message: Added 7 new costumes to the DramaDrobe, sprited by Frodmaer, gummyema,
@@ -9156,5 +9171,35 @@ Entries:
   id: 2104
   time: '2026-11-05T01:11:55.000'
   url: https://github.com/moff-station/moff-station-14/pull/2104
+- author: Centronias
+  changes:
+  - message: The claymore's inhand sprites now correctly reflect which hand the item
+      is being held in.
+    type: fix
+  id: 2105
+  time: '2026-11-11T18:47:25.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2105
+- author: Centronias
+  changes:
+  - message: All toggleable hoods and helmets are now innately immune to staining
+      since they cannot be cleaned.
+    type: fix
+  id: 2107
+  time: '2026-11-09T20:20:10.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2107
+- author: Tao
+  changes:
+  - message: Added FQ - 14's visor
+    type: add
+  id: 2108
+  time: '2026-11-13T18:42:21.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2108
+- author: DuckManZach
+  changes:
+  - message: Changed Fred figurine quotes.
+    type: tweak
+  id: 2113
+  time: '2026-11-11T00:23:26.000'
+  url: https://github.com/moff-station/moff-station-14/pull/2113
 Name: Mofflog
 Order: -2
