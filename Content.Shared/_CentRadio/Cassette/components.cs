@@ -100,7 +100,9 @@ public sealed partial class CassetteContainerComponent : Component, IManagedCont
     /// When performing fast <see cref="CassetteOperation"/>s, how many tape-seconds are traverse per game-world-seconds.
     [DataField, AutoNetworkedField] public FixedPoint2 FastOperationSpeed = 3;
 
-    /// The current <see cref="CassetteOperation"/> this container is performing.
+    /// The current <see cref="CassetteOperation"/> this container is performing. This is used to build a loc ID,
+    /// <c>cent_loc-cassette-container-examine-{State.ToLocParam()}</c>, for the examine text, so every operation needs
+    /// such a loc string.
     [DataField, AutoNetworkedField] public CassetteOperation State = CassetteOperation.Stop;
 
     /// The ID of the <see cref="ContainerSlot"/> which will hold a cassette for this component to operate on.
@@ -124,7 +126,8 @@ public sealed partial class CassetteContainerComponent : Component, IManagedCont
 [RegisterComponent, NetworkedComponent, Access(typeof(CassetteWriterSystem))]
 public sealed partial class CassetteWriterComponent : Component, IMicrodevice
 {
-    /// The input "port" on which this component receives data to be made to write to its cassette.
+    /// The input "port" on which this component receives data to be made to write to its cassette. Its name is used to
+    /// build a loc ID, see <see cref="MicrodeviceInput"/>.
     [DataField] public MicrodeviceInput Input = new("input");
 
     IEnumerable<MicrodeviceInput> IMicrodevice.Inputs => [Input];
@@ -135,7 +138,8 @@ public sealed partial class CassetteWriterComponent : Component, IMicrodevice
 [RegisterComponent, NetworkedComponent, Access(typeof(CassetteReaderSystem))]
 public sealed partial class CassetteReaderComponent : Component, IMicrodevice
 {
-    /// The output "port" which this component sends data to.
+    /// The output "port" which this component sends data to. Its name is used to build a loc ID, see
+    /// <see cref="MicrodeviceOutput"/>.
     [DataField] public MicrodeviceOutput Output = new("output");
 
     IEnumerable<MicrodeviceOutput> IMicrodevice.Outputs => [Output];

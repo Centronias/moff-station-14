@@ -3,10 +3,14 @@
 namespace Content.Shared._CentRadio;
 
 /// A typed <see cref="string"/> representing an input "port" on a microdevice.
+/// <b>The <c>Name</c> is used to build a loc ID</b>, <c>cent_loc-microdevice-port-{Name}</c>, for the UI's display
+/// text. Falls back to the raw name if there's no such loc string.
 [DataRecord, Serializable, NetSerializable]
 public readonly partial record struct MicrodeviceInput(string Name);
 
 /// A typed <see cref="string"/> representing an output "port" on a microdevice.
+/// <b>The <c>Name</c> is used to build a loc ID</b>, <c>cent_loc-microdevice-port-{Name}</c>, for the UI's display
+/// text. Falls back to the raw name if there's no such loc string.
 [DataRecord, Serializable, NetSerializable]
 public readonly partial record struct MicrodeviceOutput(string Name);
 

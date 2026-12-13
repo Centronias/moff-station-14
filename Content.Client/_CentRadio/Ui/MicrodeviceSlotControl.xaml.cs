@@ -12,6 +12,7 @@ namespace Content.Client._CentRadio.Ui;
 public sealed partial class MicrodeviceSlotControl : Control
 {
     private bool _filled;
+    private bool _canExpand;
 
     /// The ID of the slot this control currently shows.
     public string SlotId { get; private set; } = string.Empty;
@@ -40,11 +41,19 @@ public sealed partial class MicrodeviceSlotControl : Control
                 OnEntityKeyBindDown?.Invoke(args);
         };
         EjectButton.OnPressed += _ => OnEjectPressed?.Invoke();
-        ExpandButton.OnToggled += args =>
-        {
-            InputRows.Visible = args.Pressed;
-            OnExpandToggled?.Invoke(args.Pressed);
-        };
+        ExpandButton.OnPressed += _ => SetExpanded(true);
+        CollapseButton.OnPressed += _ => SetExpanded(false);
+    }
+
+    /// Shows or hides the input rows and swaps which of the expand and collapse buttons is shown.
+    private void SetExpanded(bool expanded, bool notify = true)
+    {
+        InputRows.Visible = expanded;
+        ExpandButton.Visible = _canExpand && !expanded;
+        CollapseButton.Visible = _canExpand && expanded;
+
+        if (notify)
+            OnExpandToggled?.Invoke(expanded);
     }
 
     public void SetSlot(MicrodeviceSlotData data, EntityUid? device, bool expanded)
@@ -62,12 +71,9 @@ public sealed partial class MicrodeviceSlotControl : Control
 
         EjectButton.Visible = _filled;
 
-        var canExpand = data.Inputs.Length > 0;
-        ExpandButton.Visible = _filled;
-        ExpandButton.Disabled = !canExpand;
-        expanded &= canExpand;
-        ExpandButton.Pressed = expanded;
-        InputRows.Visible = expanded;
+        // With nothing to configure, neither expand nor collapse is shown at all.
+        _canExpand = _filled && data.Inputs.Length > 0;
+        SetExpanded(expanded && _canExpand, notify: false);
 
         while (InputRows.ChildCount > data.Inputs.Length)
         {

@@ -20,11 +20,17 @@
                                    ToolTip="{Loc 'cent_loc-microdevice-container-ui-eject'}"
                                    TexturePath="/Textures/Interface/VerbIcons/insert.svg.192dpi.png" />
                     <TextureButton Name="ExpandButton"
+                                   SetSize="28 28"
                                    VerticalAlignment="Center"
                                    Margin="5 0"
-                                   ToggleMode="True"
                                    ToolTip="{Loc 'cent_loc-microdevice-container-ui-toggle'}"
-                                   TexturePath="/Textures/Interface/Nano/inverted_triangle.svg.png" />
+                                   TexturePath="/Textures/Interface/Changelog/plus.svg.192dpi.png" />
+                    <TextureButton Name="CollapseButton"
+                                   SetSize="28 28"
+                                   VerticalAlignment="Center"
+                                   Margin="5 0"
+                                   ToolTip="{Loc 'cent_loc-microdevice-container-ui-toggle'}"
+                                   TexturePath="/Textures/Interface/Changelog/minus.svg.192dpi.png" />
                 </BoxContainer>
                 <BoxContainer Name="InputRows" Orientation="Vertical" Visible="False" Margin="0 5 0 0">
                     <!-- Populated programmatically -->

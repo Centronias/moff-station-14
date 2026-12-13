@@ -24,7 +24,7 @@
     - type: ActivatableUI
       key: enum.ArbitraryInputUiKey.Key
       inHandsOnly: true
-      relayToContainerId: arbitrary-input
+      relayToContainerId: arbitrary-input # TODO CENT This doesn't work because inserting into an arbitrary container doesn't rewire this.
 
 - type: entity
   parent: BaseCrMicrodevice
@@ -68,7 +68,7 @@
   id: CrMicrodeviceContainerBlank
   name: microdevice container
   components:
-  - type: Sprite # TODO CENT The abstract base shouldn't have a sprite.
+  - type: Sprite
     layers:
     - sprite: _dev.rsi
       state: red

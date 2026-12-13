@@ -1,6 +1,7 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Linq;
+using Content.Shared._CentRadio.ComponentExposure;
 using Content.Shared._CentRadio.Ui;
 using Content.Shared._Moffstation.Extensions;
 using Content.Shared.Hands.Components;
@@ -24,8 +25,7 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
 
     [Dependency] private EntityQuery<MicrodeviceComponent> _microdeviceQuery;
 
-    [Dependency]
-    private EntityQuery<MicrodeviceExposingComponentsOnContainerComponent> _exposingQuery;
+    [Dependency] private EntityQuery<MicrodeviceExposingComponentsOnContainerComponent> _exposingQuery;
 
     [Dependency] private EntityQuery<HandsComponent> _handsQuery;
     [Dependency] private EntityQuery<MicrodeviceContainerComponent> _mdContainerQuery;
@@ -192,8 +192,8 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
 
         // Deal with `MicrodeviceExposingComponentsOnContainerComponent`
         if (!_timing.ApplyingState &&
-            _exposingQuery.ResolveOrNull(args.Entity, logMissing: false)?.Comp.Components is { } comps)
-            EntityManager.AddComponents(entity, comps, removeExisting: true);
+            _exposingQuery.ResolveOrNull(args.Entity, logMissing: false) is { } exposing)
+            ExposingGotInserted(exposing, entity, args.Container.ID);
 
         EnsureEmptySlot(entity);
         UpdateUi(entity);
@@ -212,8 +212,8 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
         // Deal with `MicrodeviceExposingComponentsOnContainerComponent`
         if (!_timing.ApplyingState &&
             !TerminatingOrDeleted(entity) &&
-            _exposingQuery.ResolveOrNull(args.Entity, logMissing: false)?.Comp.Components is { } comps)
-            EntityManager.RemoveComponents(entity, comps);
+            _exposingQuery.ResolveOrNull(args.Entity, logMissing: false) is { } exposing)
+            ExposingGotRemoved(exposing, entity, args.Container.ID);
 
         // TODO CENT dirty from here...
         // Drop every connection which involved the emptied slot, as either the receiver or the transmitter.
@@ -304,7 +304,11 @@ public sealed partial class MicrodeviceContainerSystem : EntitySystem
             ));
         }
 
-        _ui.SetUiState(entity.Owner, MicrodeviceContainerUiKey.Key, new MicrodeviceContainerBuiState(slots.ToImmutable()));
+        _ui.SetUiState(
+            entity.Owner,
+            MicrodeviceContainerUiKey.Key,
+            new MicrodeviceContainerBuiState(slots.ToImmutable())
+        );
     }
 
     /// The name of the device at <paramref name="index"/>, numbered if another device has the same name.

@@ -17,6 +17,7 @@ cent_loc-microdevice-container-ui-slot-empty = Empty
 cent_loc-microdevice-container-ui-insert = Insert the held microdevice
 cent_loc-microdevice-container-ui-eject = Eject
 cent_loc-microdevice-container-ui-toggle = Toggle configuration
+cent_loc-microdevice-container-ui-footer = CenCo Microdevices, a Nanotrasen company
 cent_loc-microdevice-container-ui-no-source = (nothing)
 
 # param:device param:output

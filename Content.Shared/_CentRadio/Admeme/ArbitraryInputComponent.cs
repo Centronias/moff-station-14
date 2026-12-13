@@ -7,6 +7,8 @@ namespace Content.Shared._CentRadio.Admeme;
 [RegisterComponent, NetworkedComponent, Access(typeof(ArbitraryInputSystem))]
 public sealed partial class ArbitraryInputComponent : Component, IMicrodevice
 {
+    /// The output "port" the submitted text is sent from. Its name is used to build a loc ID, see
+    /// <see cref="MicrodeviceOutput"/>.
     [DataField] public MicrodeviceOutput Output = new("data");
 
     IEnumerable<MicrodeviceOutput> IMicrodevice.Outputs => [Output];

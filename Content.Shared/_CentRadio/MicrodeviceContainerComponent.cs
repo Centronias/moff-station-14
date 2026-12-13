@@ -1,4 +1,5 @@
 ﻿using System.Collections.Frozen;
+using Content.Shared._CentRadio.ComponentExposure;
 using Content.Shared._Moffstation.Extensions;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -41,4 +42,15 @@ public sealed partial class MicrodeviceContainerComponent : Component
 
     public static readonly VerbInfo ConfigureVerb =
         VerbInfo.Build("cent_loc-microdevice-container-configure", icon: "insert");
+
+    /// <see cref="MicrodeviceComponent">Microdevices</see> which <see cref="MicrodeviceExposingComponentsOnContainerComponent">
+    /// add components to this container</see> keep track of which components have been added by which entity using this
+    /// dictionary.
+    /// <br/>
+    /// We map <c>string</c> <see cref="BaseContainer.ID">container ID</see>s to another mapping of <see cref="ComponentRegistration.Name">
+    /// component names</see> to arbitrary data. The arbitrary data is whatever that particular component type needs to
+    /// properly clean up the component (or part of a component!) that was added when the microdevice in the indicated
+    /// container was added.
+    [DataField, AutoNetworkedField]
+    public Dictionary<string, Dictionary<string, object>> MicrodeviceExposedComponentAdditionData = new();
 }
